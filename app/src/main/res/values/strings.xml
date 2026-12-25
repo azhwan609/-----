@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OMEGA FLOAT</string>
+    <string name="settings_title">Touchpad Customize</string>
+    <string name="accessibility_service_label">OMEGA FLOAT Pointer Engine</string>
+    <string name="accessibility_service_description">
+        Moves the floating cursor and performs taps, double-taps, long-presses, drags, scrolls, Back, Home, and Recent Apps on screen when you interact with the OMEGA FLOAT touchpad. No personal data is collected or transmitted.
+    </string>
+    <string name="notif_channel_name">Floating Controller</string>
+    <string name="notif_title">OMEGA FLOAT is active</string>
+    <string name="notif_text">Tap to open settings or use the floating bubble to show/hide the touchpad.</string>
+    <string name="notif_stop">Stop</string>
+    <string name="notif_toggle">Toggle</string>
+</resources>

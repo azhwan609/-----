@@ -1,0 +1,3 @@
+-keep class com.omegafloat.cursor.service.OmegaAccessibilityService { *; }
+-keep class com.omegafloat.cursor.service.FloatingControllerService { *; }
+-keep class com.omegafloat.cursor.data.** { *; }

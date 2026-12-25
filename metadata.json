@@ -1,0 +1,6 @@
+{
+  "name": "OMEGA FLOAT",
+  "description": "Advanced floating touchpad and smart cursor Android project (complete native Kotlin source, Gradle build, AccessibilityService engine, and interactive design & behavior studio).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

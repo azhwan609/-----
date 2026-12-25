@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="omega_bg">#FF090B10</color>
+    <color name="omega_surface">#FF12151E</color>
+    <color name="omega_surface_elevated">#FF1A1F2C</color>
+    <color name="omega_divider">#22FFFFFF</color>
+    <color name="omega_text_primary">#FFEEF1F7</color>
+    <color name="omega_text_secondary">#FF9AA3B8</color>
+    <color name="omega_blue">#FF3B82F6</color>
+    <color name="omega_blue_glow">#FF60A5FA</color>
+    <color name="omega_violet">#FF8B5CF6</color>
+    <color name="omega_violet_glow">#FFC4B5FD</color>
+    <color name="omega_coral_click">#FFEF6C75</color>
+    <color name="omega_mono">#FFE2E8F0</color>
+</resources>
