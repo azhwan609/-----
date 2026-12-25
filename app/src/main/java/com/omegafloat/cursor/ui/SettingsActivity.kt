@@ -56,6 +56,9 @@ class SettingsActivity : AppCompatActivity() {
         root.addView(makeSwitch("Left-handed layout", "Mirror side controls and navigation row", cfg.handedness == Handedness.LEFT) { checked ->
             prefs.update { it.copy(handedness = if (checked) Handedness.LEFT else Handedness.RIGHT) }
         })
+        root.addView(makeSwitch("Auto-fade", "Fade the touchpad and docked CLICK after 2 seconds of inactivity", cfg.autoFadeEnabled) { checked ->
+            prefs.update { it.copy(autoFadeEnabled = checked) }
+        })
 
         // Sliders
         root.addView(makeSlider("Floating button size (dp)", 40, 96, cfg.bubbleSizeDp) { v ->
@@ -64,11 +67,17 @@ class SettingsActivity : AppCompatActivity() {
         root.addView(makeSlider("Floating button opacity (%)", 10, 100, cfg.bubbleOpacityPercent) { v ->
             prefs.update { it.copy(bubbleOpacityPercent = v) }
         })
-        root.addView(makeSlider("Touchpad size (dp)", 220, 380, cfg.touchpadWidthDp) { v ->
-            prefs.update { it.copy(touchpadWidthDp = v, touchpadHeightDp = v) }
+        root.addView(makeSlider("Touchpad width (dp)", 160, 400, cfg.touchpadWidthDp) { v ->
+            prefs.update { it.copy(touchpadWidthDp = v) }
         })
-        root.addView(makeSlider("Touchpad opacity (%)", 25, 100, cfg.touchpadOpacityPercent) { v ->
+        root.addView(makeSlider("Touchpad height (dp)", 160, 400, cfg.touchpadHeightDp) { v ->
+            prefs.update { it.copy(touchpadHeightDp = v) }
+        })
+        root.addView(makeSlider("Touchpad opacity (%)", 10, 100, cfg.touchpadOpacityPercent) { v ->
             prefs.update { it.copy(touchpadOpacityPercent = v) }
+        })
+        root.addView(makeSlider("Auto-fade opacity (%)", 10, 60, cfg.autoFadeOpacityPercent) { v ->
+            prefs.update { it.copy(autoFadeOpacityPercent = v) }
         })
         root.addView(makeSlider("Cursor speed (x10)", 4, 30, (cfg.cursorSpeed * 10).toInt()) { v ->
             prefs.update { it.copy(cursorSpeed = v / 10f) }

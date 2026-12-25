@@ -22,6 +22,7 @@ class FloatingClickOverlay(
     context: Context,
     private val onClick: () -> Unit,
     private val onLongPressClick: () -> Unit,
+    private val onInteraction: () -> Unit,
     private val onDragged: (Int, Int) -> Unit
 ) : FrameLayout(context) {
 
@@ -57,7 +58,7 @@ class FloatingClickOverlay(
     fun applyConfig(cfg: OmegaConfig) {
         haptics = cfg.hapticsEnabled
         detached = cfg.clickButtonDetached
-        alpha = (cfg.touchpadOpacityPercent / 100f).coerceIn(0.3f, 1f)
+        alpha = (cfg.touchpadOpacityPercent / 100f).coerceIn(0.10f, 1f)
         bgDrawable.setColor(Color.argb(225, 22, 24, 34))
         bgDrawable.setStroke(ScreenBounds.dp(context, 1.5f), cfg.theme.clickAccent)
         label.setTextColor(Color.WHITE)
@@ -68,6 +69,7 @@ class FloatingClickOverlay(
             val lp = layoutParams as? WindowManager.LayoutParams ?: return@setOnTouchListener false
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    onInteraction()
                     dragging = false
                     downRawX = event.rawX
                     downRawY = event.rawY
@@ -86,6 +88,7 @@ class FloatingClickOverlay(
                 }
 
                 MotionEvent.ACTION_MOVE -> {
+                    onInteraction()
                     if (detached) {
                         val dx = event.rawX - downRawX
                         val dy = event.rawY - downRawY

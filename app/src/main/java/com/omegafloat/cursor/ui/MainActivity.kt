@@ -89,6 +89,19 @@ class MainActivity : AppCompatActivity() {
         accessStatus = aStatus
         root.addView(accessCard)
 
+        val restrictedInfo = TextView(this).apply {
+            text = "Downloaded APK on Android 13–15? Android may block the Accessibility toggle until you allow restricted settings. Open App Info, tap ⋮ (top right) → Allow restricted settings, confirm, then return to Accessibility Settings and enable OMEGA FLOAT. This is an Android security step; the app cannot perform it for you."
+            setTextColor(Color.parseColor("#FBBF24"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setPadding(0, 0, 0, ScreenBounds.dp(this@MainActivity, 10))
+        }
+        root.addView(restrictedInfo)
+        root.addView(makeSecondaryButton("Open App Info (Allow restricted settings)") {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.parse("package:$packageName")
+            })
+        })
+
         val (notifCard, nStatus) = permissionCard(
             title = "3. Foreground Notification",
             desc = "Keeps the controller alive reliably across apps with quick Toggle and Stop actions.",
@@ -139,8 +152,12 @@ class MainActivity : AppCompatActivity() {
         accessStatus.text = if (hasAccess) "Enabled" else "Action needed"
         accessStatus.setTextColor(Color.parseColor(if (hasAccess) "#60A5FA" else "#F07178"))
 
-        notifStatus.text = if (hasNotif) "Granted" else "Optional on API < 33"
-        notifStatus.setTextColor(Color.parseColor(if (hasNotif) "#60A5FA" else "#9AA3B8"))
+        notifStatus.text = when {
+            hasNotif -> "Granted"
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> "Action needed (Android 13+)"
+            else -> "Not required on this Android version"
+        }
+        notifStatus.setTextColor(Color.parseColor(if (hasNotif) "#60A5FA" else "#F07178"))
 
         launchButton.isEnabled = hasOverlay && hasAccess
         launchButton.alpha = if (launchButton.isEnabled) 1f else 0.45f

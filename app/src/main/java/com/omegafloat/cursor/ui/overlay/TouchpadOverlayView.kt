@@ -27,6 +27,7 @@ class TouchpadOverlayView(
 ) : FrameLayout(context) {
 
     interface Listener {
+        fun onInteraction()
         fun onCursorDelta(dx: Float, dy: Float)
         fun onTap()
         fun onDoubleTap()
@@ -74,7 +75,7 @@ class TouchpadOverlayView(
     fun applyConfig(cfg: OmegaConfig) {
         val rebuild = cfg.theme != currentConfig.theme || cfg.handedness != currentConfig.handedness
         currentConfig = cfg
-        alpha = (cfg.touchpadOpacityPercent / 100f).coerceIn(0.25f, 1.0f)
+        alpha = (cfg.touchpadOpacityPercent / 100f).coerceIn(0.10f, 1.0f)
 
         shellDrawable.setColor(cfg.theme.shellFill)
         shellDrawable.setStroke(ScreenBounds.dp(context, 1.25f), cfg.theme.rimColor)
@@ -99,7 +100,7 @@ class TouchpadOverlayView(
         val btnSettings = makeKey("⚙", theme, isDragHandle = true) { listener.onOpenSettings() }
         val btnLeft = makeKey("«", theme) { listener.onCursorDelta(-28f, 0f) }
         val btnRight = makeKey("»", theme) { listener.onCursorDelta(28f, 0f) }
-        val btnClick = makeAccentKey("◎", theme.clickAccent) { listener.onTap() }
+        val btnClick = makeAccentKey("CLICK", theme.clickAccent) { listener.onTap() }
 
         val topItems = if (isLeft) listOf(
             btnClick to 1f, btnLeft to 1.4f, btnRight to 1.4f, btnSettings to 1f
@@ -182,6 +183,7 @@ class TouchpadOverlayView(
         surface.setOnTouchListener { _, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    listener.onInteraction()
                     lastTouchX = event.x
                     lastTouchY = event.y
                     downX = event.x
@@ -271,6 +273,7 @@ class TouchpadOverlayView(
         setOnTouchListener { _, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    listener.onInteraction()
                     dragDownX = event.rawX
                     dragDownY = event.rawY
                     dragged = false
@@ -331,6 +334,7 @@ class TouchpadOverlayView(
         setOnTouchListener { _, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    listener.onInteraction()
                     haptic()
                     animate().scaleX(0.93f).scaleY(0.93f).setDuration(90).start()
                     listener.onScrollStart(directionY)

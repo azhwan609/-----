@@ -81,6 +81,8 @@ data class OmegaConfig(
     val touchpadWidthDp: Int = 276,
     val touchpadHeightDp: Int = 276,
     val touchpadOpacityPercent: Int = 92,
+    val autoFadeEnabled: Boolean = false,
+    val autoFadeOpacityPercent: Int = 35,
     val cursorSpeed: Float = 1.35f,
     val cursorSensitivity: Float = 1.25f,
     val scrollStepPx: Int = 420,

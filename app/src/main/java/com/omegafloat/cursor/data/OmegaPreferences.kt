@@ -42,9 +42,11 @@ class OmegaPreferences(context: Context) {
     private fun readConfig(): OmegaConfig = OmegaConfig(
         bubbleSizeDp = prefs.getInt("bubble_size_dp", 58).coerceIn(40, 96),
         bubbleOpacityPercent = prefs.getInt("bubble_opacity", 90).coerceIn(10, 100),
-        touchpadWidthDp = prefs.getInt("pad_width_dp", 276).coerceIn(220, 380),
-        touchpadHeightDp = prefs.getInt("pad_height_dp", 276).coerceIn(220, 380),
-        touchpadOpacityPercent = prefs.getInt("pad_opacity", 92).coerceIn(25, 100),
+        touchpadWidthDp = prefs.getInt("pad_width_dp", 276).coerceIn(160, 400),
+        touchpadHeightDp = prefs.getInt("pad_height_dp", 276).coerceIn(160, 400),
+        touchpadOpacityPercent = prefs.getInt("pad_opacity", 92).coerceIn(10, 100),
+        autoFadeEnabled = prefs.getBoolean("auto_fade_enabled", false),
+        autoFadeOpacityPercent = prefs.getInt("auto_fade_opacity", 35).coerceIn(10, 60),
         cursorSpeed = prefs.getFloat("cursor_speed", 1.35f).coerceIn(0.4f, 3.0f),
         cursorSensitivity = prefs.getFloat("cursor_sensitivity", 1.25f).coerceIn(0.4f, 3.0f),
         scrollStepPx = prefs.getInt("scroll_step_px", 420).coerceIn(180, 900),
@@ -78,6 +80,8 @@ class OmegaPreferences(context: Context) {
             .putInt("pad_width_dp", c.touchpadWidthDp)
             .putInt("pad_height_dp", c.touchpadHeightDp)
             .putInt("pad_opacity", c.touchpadOpacityPercent)
+            .putBoolean("auto_fade_enabled", c.autoFadeEnabled)
+            .putInt("auto_fade_opacity", c.autoFadeOpacityPercent)
             .putFloat("cursor_speed", c.cursorSpeed)
             .putFloat("cursor_sensitivity", c.cursorSensitivity)
             .putInt("scroll_step_px", c.scrollStepPx)

@@ -70,6 +70,7 @@ class FloatingControllerService : Service() {
     private var cursorY = 0f
     private var scrollJob: Job? = null
     private var autoHideRunnable: Runnable? = null
+    private var autoFadeRunnable: Runnable? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -101,10 +102,12 @@ class FloatingControllerService : Service() {
             ACTION_TOGGLE -> {
                 isControllerVisible = !isControllerVisible
                 syncOverlayVisibility(prefs.config.value)
+                resetAutoFadeTimer()
             }
             ACTION_SHOW -> {
                 isControllerVisible = true
                 syncOverlayVisibility(prefs.config.value)
+                resetAutoFadeTimer()
             }
         }
         return START_STICKY
@@ -122,6 +125,7 @@ class FloatingControllerService : Service() {
     override fun onDestroy() {
         scrollJob?.cancel()
         autoHideRunnable?.let(handler::removeCallbacks)
+        autoFadeRunnable?.let(handler::removeCallbacks)
         removeAllOverlays()
         serviceScope.cancel()
         super.onDestroy()
@@ -223,8 +227,8 @@ class FloatingControllerService : Service() {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = resolvePadX(cfg, bounds, padW)
-            y = resolvePadY(cfg, bounds, padH)
+            x = ScreenBounds.clampX(resolvePadX(cfg, bounds, padW), padW, bounds)
+            y = ScreenBounds.clampY(resolvePadY(cfg, bounds, padH), padH, bounds)
         }
         windowManager.addView(touchpadView, touchpadParams)
 
@@ -235,6 +239,7 @@ class FloatingControllerService : Service() {
             context = this,
             onClick = { dispatchClickAction() },
             onLongPressClick = { dispatchLongPress() },
+            onInteraction = { resetAutoFadeTimer() },
             onDragged = { newX, newY -> persistClickPosition(newX, newY) }
         )
         clickParams = WindowManager.LayoutParams(
@@ -245,8 +250,8 @@ class FloatingControllerService : Service() {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = resolveClickX(cfg, bounds, clickW, padW)
-            y = resolveClickY(cfg, bounds, clickH, padH)
+            x = ScreenBounds.clampX(resolveClickX(cfg, bounds, clickW, padW), clickW, bounds)
+            y = ScreenBounds.clampY(resolveClickY(cfg, bounds, clickH, padH), clickH, bounds)
         }
         windowManager.addView(clickOverlay, clickParams)
 
@@ -269,8 +274,8 @@ class FloatingControllerService : Service() {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = resolveBubbleX(cfg, bounds, bubblePx)
-            y = resolveBubbleY(cfg, bounds, bubblePx)
+            x = ScreenBounds.clampX(resolveBubbleX(cfg, bounds, bubblePx), bubblePx, bounds)
+            y = ScreenBounds.clampY(resolveBubbleY(cfg, bounds, bubblePx), bubblePx, bounds)
         }
         windowManager.addView(powerBubble, bubbleParams)
 
@@ -312,8 +317,11 @@ class FloatingControllerService : Service() {
     }
 
     private fun createTouchpadListener() = object : TouchpadOverlayView.Listener {
+        override fun onInteraction() = resetAutoFadeTimer()
+
         override fun onCursorDelta(dx: Float, dy: Float) {
             resetAutoHideTimer()
+            resetAutoFadeTimer()
             val cfg = prefs.config.value
             val bounds = ScreenBounds.get(this@FloatingControllerService)
             val velocity = kotlin.math.hypot(dx, dy)
@@ -357,6 +365,7 @@ class FloatingControllerService : Service() {
         }
 
         override fun onScrollStart(directionY: Int) {
+            resetAutoFadeTimer()
             scrollJob?.cancel()
             scrollJob = serviceScope.launch {
                 val cfg = prefs.config.value
@@ -383,18 +392,21 @@ class FloatingControllerService : Service() {
         }
 
         override fun onBack() {
+            resetAutoFadeTimer()
             if (OmegaAccessibilityService.instance?.actionBack() != true) {
                 notifyAccessibilityMissing()
             }
         }
 
         override fun onHome() {
+            resetAutoFadeTimer()
             if (OmegaAccessibilityService.instance?.actionHome() != true) {
                 notifyAccessibilityMissing()
             }
         }
 
         override fun onRecents() {
+            resetAutoFadeTimer()
             if (OmegaAccessibilityService.instance?.actionRecents() != true) {
                 notifyAccessibilityMissing()
             }
@@ -408,6 +420,7 @@ class FloatingControllerService : Service() {
         }
 
         override fun onWindowDragged(dx: Float, dy: Float) {
+            resetAutoFadeTimer()
             val params = touchpadParams ?: return
             val view = touchpadView ?: return
             val bounds = ScreenBounds.get(this@FloatingControllerService)
@@ -506,6 +519,7 @@ class FloatingControllerService : Service() {
 
         syncOverlayVisibility(cfg)
         resetAutoHideTimer()
+        resetAutoFadeTimer()
     }
 
     private fun syncOverlayVisibility(cfg: OmegaConfig) {
@@ -541,6 +555,27 @@ class FloatingControllerService : Service() {
             autoHideRunnable = r
             handler.postDelayed(r, seconds * 1000L)
         }
+    }
+
+    private fun resetAutoFadeTimer() {
+        autoFadeRunnable?.let(handler::removeCallbacks)
+        val cfg = prefs.config.value
+        val baseAlpha = (cfg.touchpadOpacityPercent / 100f).coerceIn(0.10f, 1f)
+        touchpadView?.animate()?.alpha(baseAlpha)?.setDuration(180L)?.start()
+        if (!cfg.clickButtonDetached) {
+            clickOverlay?.animate()?.alpha(baseAlpha)?.setDuration(180L)?.start()
+        }
+        if (!cfg.autoFadeEnabled || !isControllerVisible) return
+
+        val fade = Runnable {
+            val targetAlpha = baseAlpha * (cfg.autoFadeOpacityPercent / 100f).coerceIn(0.10f, 0.60f)
+            touchpadView?.animate()?.alpha(targetAlpha)?.setDuration(650L)?.start()
+            if (!cfg.clickButtonDetached) {
+                clickOverlay?.animate()?.alpha(targetAlpha)?.setDuration(650L)?.start()
+            }
+        }
+        autoFadeRunnable = fade
+        handler.postDelayed(fade, 2_000L)
     }
 
     private fun resolveBubbleX(cfg: OmegaConfig, b: DisplayBounds, w: Int): Int {
